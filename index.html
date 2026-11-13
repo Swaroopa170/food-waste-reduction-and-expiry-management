@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Food Waste Reduction and Expiry Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4faf6;
+    color: #244333;
+}
+
+header {
+    background: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #00000010;
+}
+
+.logo {
+    color: #198754;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.primary {
+    background: #198754;
+    color: white;
+}
+
+.primary:hover {
+    background: #116b40;
+}
+
+.secondary {
+    background: white;
+    color: #198754;
+    border: 1px solid #198754;
+}
+
+.secondary:hover {
+    background: #e8f5ed;
+}
+
+/* HOME PAGE */
+
+.hero {
+    min-height: 510px;
+    padding: 70px 10%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 35px;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.tag {
+    display: inline-block;
+    background: #dff3e6;
+    color: #198754;
+    padding: 9px 17px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    line-height: 1.3;
+    color: #174d32;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    color: #617168;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 28px;
+}
+
+.hero-image {
+    width: 270px;
+    height: 270px;
+    background: #e2f3e8;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 115px;
+    flex-shrink: 0;
+}
+
+/* FEATURES */
+
+.features {
+    padding: 55px 8%;
+    background: white;
+    text-align: center;
+}
+
+.section-title {
+    color: #174d32;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.section-description {
+    color: #718078;
+    margin-bottom: 35px;
+}
+
+.feature-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.feature-card {
+    background: #f5faf6;
+    padding: 30px 20px;
+    border-radius: 12px;
+    border: 1px solid #e1eee5;
+}
+
+.feature-card .emoji {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.feature-card h3 {
+    color: #198754;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: #68766e;
+    line-height: 1.7;
+}
+
+/* ABOUT */
+
+.about {
+    padding: 55px 12%;
+    text-align: center;
+}
+
+.about p {
+    max-width: 800px;
+    margin: auto;
+    color: #68766e;
+    line-height: 1.8;
+}
+
+/* AUTH PAGES */
+
+.auth-section {
+    min-height: 520px;
+    padding: 50px 15px;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-card {
+    background: white;
+    width: 100%;
+    max-width: 470px;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px #00000012;
+}
+
+.auth-card h2 {
+    color: #174d32;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #78857d;
+    margin-bottom: 25px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+    width: 100%;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    color: #344d3d;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d4e2d8;
+    border-radius: 7px;
+    outline: none;
+    font-size: 15px;
+}
+
+input:focus {
+    border-color: #198754;
+}
+
+.full-button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.form-link {
+    display: block;
+    text-align: right;
+    color: #198754;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 5px 0 18px;
+}
+
+.form-link:hover {
+    text-decoration: underline;
+}
+
+.bottom-text {
+    text-align: center;
+    color: #78857d;
+    font-size: 14px;
+    margin-top: 22px;
+}
+
+.bottom-text span {
+    color: #198754;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.back-home {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #198754;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.message {
+    color: #198754;
+    text-align: center;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #174d32;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 750px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 55px 7%;
+    }
+
+    .hero h1 {
+        font-size: 31px;
+    }
+
+    .hero-image {
+        width: 200px;
+        height: 200px;
+        font-size: 85px;
+    }
+
+    .feature-container {
+        grid-template-columns: 1fr;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+
+@media(max-width: 400px) {
+    header {
+        padding: 15px 10px;
+    }
+
+    .nav-buttons {
+        gap: 6px;
+    }
+
+    button {
+        padding: 10px 13px;
+    }
+
+    .auth-card {
+        padding: 25px 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="logo">🌱 Food Waste Management</div>
+
+    <div class="nav-buttons">
+
+        <button class="secondary"
+            onclick="showPage('register')">
+            Register
+        </button>
+
+        <button class="primary"
+            onclick="showPage('login')">
+            Login
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- HOME PAGE -->
+
+<main id="homePage">
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="tag">SAVE FOOD • SAVE LIFE</span>
+
+            <h1>
+                Food Waste Reduction and Expiry Management System
+            </h1>
+
+            <p>
+                Reducing food waste and promoting food safety
+                through smart food sharing, food management
+                and expiry awareness. Together, we can make
+                a better and healthier society.
+            </p>
+
+            <button class="primary"
+                onclick="getStarted()">
+                Get Started
+            </button>
+
+        </div>
+
+        <div class="hero-image">🌍</div>
+
+    </section>
+
+
+    <!-- FEATURES -->
+
+    <section class="features">
+
+        <h2 class="section-title">Our Features</h2>
+
+        <p class="section-description">
+            Explore the main features of our system.
+        </p>
+
+        <div class="feature-container">
+
+            <div class="feature-card">
+                <div class="emoji">🍱</div>
+                <h3>Food Management</h3>
+                <p>
+                    Connect food donors with people
+                    who need surplus food.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">🥗</div>
+                <h3>Food Health</h3>
+                <p>
+                    Understand food ingredients,
+                    nutrition and food information.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="emoji">📅</div>
+                <h3>Expiry Management</h3>
+                <p>
+                    Check food expiry information
+                    and improve food safety awareness.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT -->
+
+    <section class="about">
+
+        <h2 class="section-title">About Our Project</h2>
+
+        <p>
+            Our project aims to reduce food wastage by
+            connecting food donors and receivers. It also
+            helps users understand food health information
+            and expiry details. Our goal is to encourage
+            responsible food usage and create a
+            sustainable society.
+        </p>
+
+    </section>
+
+</main>
+
+
+<!-- REGISTRATION PAGE -->
+
+<section class="auth-section" id="registerPage">
+
+    <div class="auth-card">
+
+        <h2>Create Account</h2>
+
+        <p class="auth-subtitle">
+            Register to get started
+        </p>
+
+        <form id="registerForm">
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="firstName"
+                        placeholder="Enter first name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="lastName"
+                        placeholder="Enter last name" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Email ID</label>
+                <input type="email" id="registerEmail"
+                    placeholder="Enter email address" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="registerPassword"
+                    placeholder="Create password"
+                    minlength="6" required>
+            </div>
+
+            <button type="submit" class="primary full-button">
+                Register
+            </button>
+
+        </form>
+
+        <p class="bottom-text">
+            Already have an account?
+            <span onclick="showPage('login')">Login</span>
+        </p>
+
+        <span class="back-home"
+            onclick="showPage('home')">
+            ← Back to Home
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- LOGIN PAGE -->
+
+<section class="auth-section" id="loginPage">
+
+    <div class="auth-card">
+
+        <h2>Welcome Back!</h2>
+
+        <p class="auth-subtitle">
+            Login to your account
+        </p>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label>Email ID</label>
+                <input type="email" id="loginEmail"
+                    placeholder="Enter email address" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword"
+                    placeholder="Enter password" required>
+            </div>
+
+            <span class="form-link"
+                onclick="showPage('forgot')">
+                Forgot Password?
+            </span>
+
+            <button type="submit" class="primary full-button">
+                Login
+            </button>
+
+        </form>
+
+        <p class="bottom-text">
+            Don't have an account?
+            <span onclick="showPage('register')">
+                Register
+            </span>
+        </p>
+
+        <span class="back-home"
+            onclick="showPage('home')">
+            ← Back to Home
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- FORGOT PASSWORD PAGE -->
+
+<section class="auth-section" id="forgotPage">
+
+    <div class="auth-card">
+
+        <h2>Forgot Password?</h2>
+
+        <p class="auth-subtitle">
+            Enter your registered email address.
+            We will send a password reset link.
+        </p>
+
+        <form id="forgotForm">
+
+            <div class="form-group">
+                <label>Email ID</label>
+                <input type="email" id="forgotEmail"
+                    placeholder="Enter registered email" required>
+            </div>
+
+            <button type="submit" class="primary full-button">
+                Send Verification Link
+            </button>
+
+        </form>
+
+        <span class="back-home"
+            onclick="showPage('login')">
+            ← Back to Login
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- RESET PASSWORD PAGE -->
+
+<section class="auth-section" id="resetPage">
+
+    <div class="auth-card">
+
+        <h2>Reset Password</h2>
+
+        <p class="auth-subtitle">
+            Create your new password.
+        </p>
+
+        <form id="resetForm">
+
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="newPassword"
+                    placeholder="Enter new password"
+                    minlength="6" required>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPassword"
+                    placeholder="Confirm new password"
+                    minlength="6" required>
+            </div>
+
+            <button type="submit" class="primary full-button">
+                Update Password
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+    © 2026 | Food Waste Reduction and Expiry Management System
+</footer>
+
+
+<script type="module">
+
+import supabase from "./supabase.js";
+
+// PAGE NAVIGATION
+function showPage(page) {
+    document.getElementById("homePage").style.display = "none";
+
+    const pages = [
+        "registerPage",
+        "loginPage",
+        "forgotPage",
+        "resetPage"
+    ];
+
+    pages.forEach(id => {
+        document.getElementById(id).style.display = "none";
+    });
+
+    if (page === "home") {
+        document.getElementById("homePage").style.display = "block";
+    } else {
+        document.getElementById(page + "Page").style.display = "flex";
+    }
+
+    window.scrollTo(0, 0);
+}
+
+window.showPage = showPage;
+
+
+// GET STARTED
+async function getStarted() {
+    const { data: { user }, error } = await supabase.auth.getUser();
+
+    if (user && !error) {
+        window.location.href = "dashboard.html";
+    } else {
+        showPage("login");
+    }
+}
+
+window.getStarted = getStarted;
+
+
+// REGISTRATION
+document.getElementById("registerForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName = document.getElementById("lastName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim().toLowerCase();
+    const password = document.getElementById("registerPassword").value;
+
+    const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            data: {
+                first_name: firstName,
+                last_name: lastName
+            }
+        }
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    document.getElementById("registerForm").reset();
+
+    if (data.session) {
+        alert("Registration successful! Please Login.");
+    } else {
+        alert("Registration successful! Please check your email and verify your account before Login.");
+    }
+
+    showPage("login");
+    document.getElementById("loginEmail").value = email;
+});
+
+
+// LOGIN
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    const user = data.user;
+    const metadata = user.user_metadata || {};
+
+    localStorage.setItem("loggedInUser", JSON.stringify({
+        firstName: metadata.first_name || "",
+        lastName: metadata.last_name || "",
+        email: user.email
+    }));
+
+    alert("Login successful!");
+    window.location.href = "dashboard.html";
+});
+
+
+// FORGOT PASSWORD
+document.getElementById("forgotForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+
+    const redirectUrl = window.location.origin + window.location.pathname;
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: redirectUrl
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    alert("If an account exists for this email, a password reset link has been sent.");
+    document.getElementById("forgotForm").reset();
+    showPage("login");
+});
+
+
+// RESET PASSWORD
+document.getElementById("resetForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const password = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    const { error } = await supabase.auth.updateUser({
+        password: password
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    document.getElementById("resetForm").reset();
+    alert("Password updated successfully! Please Login.");
+
+    await supabase.auth.signOut();
+    localStorage.removeItem("loggedInUser");
+    showPage("login");
+});
+
+
+// OPEN RESET PAGE AFTER EMAIL LINK
+supabase.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+        showPage("reset");
+    }
+});
+</script>
+</body>
+</html>

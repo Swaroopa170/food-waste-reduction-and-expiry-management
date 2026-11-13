@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Food Management | Food Waste Reduction and Expiry Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4faf6;
+    color: #244333;
+}
+
+/* Header */
+header {
+    background: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #00000010;
+}
+
+header h2 {
+    color: #198754;
+    font-size: 23px;
+}
+
+.back-btn {
+    padding: 11px 20px;
+    border: 1px solid #198754;
+    background: white;
+    color: #198754;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.back-btn:hover {
+    background: #e8f5ed;
+}
+
+/* Main section */
+.container {
+    max-width: 1050px;
+    margin: 65px auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.container h1 {
+    font-size: 36px;
+    color: #174d32;
+    margin-bottom: 15px;
+}
+
+.subtitle {
+    color: #718078;
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 45px;
+}
+
+/* Cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.card {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 15px;
+    border: 1px solid #e1eee5;
+    box-shadow: 0 5px 20px #00000008;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px #00000012;
+}
+
+.emoji {
+    font-size: 65px;
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    color: #198754;
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #718078;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 75px;
+    margin-bottom: 25px;
+}
+
+.open-btn {
+    background: #198754;
+    color: white;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.open-btn:hover {
+    background: #116b40;
+}
+
+/* Footer */
+footer {
+    background: #174d32;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: 80px;
+    font-size: 14px;
+}
+
+/* Mobile responsive */
+@media(max-width: 700px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    header h2 {
+        font-size: 19px;
+    }
+
+    .container h1 {
+        font-size: 29px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 30px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<header>
+
+    <h2>🌱 Food Management</h2>
+
+    <button class="back-btn" onclick="goBack()">
+        ← Dashboard
+    </button>
+
+</header>
+
+<!-- Main Content -->
+<main class="container">
+
+    <h1>Food Management</h1>
+
+    <p class="subtitle">
+        Share surplus food or find available food.
+        Choose your role and become a part of reducing food waste.
+    </p>
+
+    <div class="cards">
+
+        <!-- Donor Card -->
+        <div class="card">
+
+            <div class="emoji">🍱</div>
+
+            <h2>Food Donor</h2>
+
+            <p>
+                Have surplus food? Share food details
+                and help people in need by making
+                available food accessible to them.
+            </p>
+
+            <button class="open-btn" onclick="openDonor()">
+                Continue as Donor
+            </button>
+
+        </div>
+
+        <!-- Receiver Card -->
+        <div class="card">
+
+            <div class="emoji">🤝</div>
+
+            <h2>Food Receiver</h2>
+
+            <p>
+                Find available surplus food, view
+                food details, send requests and
+                collect food from donors.
+            </p>
+
+            <button class="open-btn" onclick="openReceiver()">
+                Continue as Receiver
+            </button>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- Footer -->
+<footer>
+    © 2026 Food Waste Reduction and Expiry Management System
+</footer>
+
+<script>
+
+// Go back to Dashboard
+function goBack() {
+    window.location.href = "dashboard.html";
+}
+
+// Open Donor page
+function openDonor() {
+    window.location.href = "donor.html";
+}
+
+// Open Receiver page
+function openReceiver() {
+    window.location.href = "receiver.html";
+}
+
+</script>
+
+</body>
+</html>
