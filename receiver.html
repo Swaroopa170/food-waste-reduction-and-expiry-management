@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Receiver Dashboard | Food Donation</title>
+
+    <link rel="stylesheet" href="receiver.css">
+</head>
+
+<body>
+
+    <header>
+        <h2>🌱 Food Receiver</h2>
+
+        <button class="back-btn" id="backBtn" type="button">
+            ← Back
+        </button>
+    </header>
+
+
+    <main class="container">
+
+        <h1 id="welcome">Receiver Dashboard</h1>
+
+        <p class="subtitle">
+            Find available food, follow your requests, and share feedback.
+        </p>
+
+
+        <section class="cards" id="cards">
+
+            <!-- Available Food -->
+            <article class="card">
+
+                <div class="emoji">🍱</div>
+
+                <h2>Available Food</h2>
+
+                <p>Browse donations and request food you need.</p>
+
+                <button type="button" data-page="available">
+                    Browse Food
+                </button>
+
+            </article>
+
+
+            <!-- Received Food -->
+            <article class="card">
+
+                <div class="emoji">⭐</div>
+
+                <h2>Received Food</h2>
+
+                <p>View food you collected and the feedback you submitted.</p>
+
+                <button type="button" data-page="received">
+                    View Received Food
+                </button>
+
+            </article>
+
+
+            <!-- My Food Requests -->
+            <article class="card">
+
+                <div class="emoji">📩</div>
+
+                <h2>My Food Requests</h2>
+
+                <p>See whether your requests are pending, accepted, or rejected.</p>
+
+                <button type="button" data-page="requests">
+                    View My Requests
+                </button>
+
+            </article>
+
+
+            <!-- Ordered Food -->
+            <article class="card">
+
+                <div class="emoji">🛵</div>
+
+                <h2>Ordered Food</h2>
+
+                <p>View accepted food awaiting pickup and GPS directions.</p>
+
+                <button type="button" data-page="ordered">
+                    View Ordered Food
+                </button>
+
+            </article>
+
+
+            <!-- Give Feedback -->
+            <article class="card">
+
+                <div class="emoji">💬</div>
+
+                <h2>Give Feedback</h2>
+
+                <p>Share your opinion about food you have collected.</p>
+
+                <button type="button" data-page="feedback">
+                    Write Feedback
+                </button>
+
+            </article>
+
+        </section>
+
+
+        <!-- Dynamic Receiver Content -->
+        <section id="content" hidden></section>
+
+    </main>
+
+
+    <footer>
+        © 2026 Food Waste Reduction and Expiry Management System
+    </footer>
+
+
+    <!-- Existing Receiver JavaScript -->
+    <script type="module" src="receiver.js"></script>
+
+</body>
+</html>
