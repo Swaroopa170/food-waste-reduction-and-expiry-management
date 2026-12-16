@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4faf6;
+    color: #244333;
+}
+
+header {
+    background: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #00000010;
+}
+
+header h2 {
+    color: #198754;
+}
+
+button {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.logout {
+    background: white;
+    color: #198754;
+    border: 1px solid #198754;
+}
+
+.logout:hover {
+    background: #e8f5ed;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 65px auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.container h1 {
+    color: #174d32;
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.container p {
+    color: #718078;
+    margin-bottom: 40px;
+    line-height: 1.6;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+}
+
+.card {
+    background: white;
+    padding: 40px 25px;
+    border-radius: 15px;
+    border: 1px solid #e1eee5;
+    box-shadow: 0 5px 20px #00000008;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px #00000012;
+}
+
+.emoji {
+    font-size: 65px;
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    color: #198754;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #718078;
+    line-height: 1.6;
+    min-height: 50px;
+    margin-bottom: 22px;
+}
+
+.open-btn {
+    background: #198754;
+    color: white;
+}
+
+.open-btn:hover {
+    background: #116b40;
+}
+
+footer {
+    background: #174d32;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 70px;
+}
+
+@media(max-width: 650px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 18px 5%;
+    }
+
+    .container h1 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌱 Dashboard</h2>
+    <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<main class="container">
+
+    <h1 id="welcomeMessage">Welcome to Your Dashboard!</h1>
+
+    <p>
+        Choose a section to explore the features
+        of our system.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <div class="emoji">🍱</div>
+
+            <h2>Food Management</h2>
+
+            <p>
+                Manage surplus food and connect
+                donors with receivers.
+            </p>
+
+            <button class="open-btn"
+                onclick="openFoodManagement()">
+                Explore Food Management
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <div class="emoji">🥗</div>
+
+            <h2>Food Health</h2>
+
+            <p>
+                Explore food ingredients, nutrition,
+                health information and expiry details.
+            </p>
+
+            <button class="open-btn"
+                onclick="openFoodHealth()">
+                Explore Food Health
+            </button>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>Food Waste Reduction and Expiry Management System</p>
+</footer>
+
+<script>
+
+// Check login status
+const loggedInUser = localStorage.getItem("loggedInUser");
+
+if (!loggedInUser) {
+
+    window.location.replace("index.html");
+
+} else {
+
+    const user = JSON.parse(loggedInUser);
+
+    document.getElementById("welcomeMessage").textContent =
+        "Welcome, " + user.firstName + "!";
+
+}
+
+
+// Open Food Management
+function openFoodManagement() {
+    window.location.href = "food-management.html";
+}
+
+
+// Open Food Health
+function openFoodHealth() {
+    window.location.href = "food-health.html";
+}
+
+
+// Logout
+function logout() {
+
+    localStorage.removeItem("loggedInUser");
+
+    window.location.href = "index.html";
+
+}
+
+</script>
+
+</body>
+</html>
