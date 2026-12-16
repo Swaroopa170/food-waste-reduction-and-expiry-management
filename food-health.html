@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Health Scanner</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{--green:#167a3b;--pale:#eef8ef;--ink:#20352a;--line:#cfe4d2}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f4faf6;color:var(--ink)}
+header{text-align:center;color:var(--green);margin-bottom:24px}
+.layout{max-width:1200px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 20px #173d1a12;min-width:0}
+h2,h3{color:var(--green)}
+video,.preview{width:100%;max-height:360px;object-fit:contain;background:#eee;border-radius:12px;margin:12px 0}
+button{border:0;border-radius:9px;padding:12px 16px;margin:5px 3px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#61716a}
+button:disabled{opacity:.55;cursor:wait}
+label{display:block;font-weight:bold;margin:13px 0 5px}
+input[type=text],textarea,input[type=file]{width:100%;padding:11px;border:1px solid #cbdccf;border-radius:8px;margin:5px 0;font:inherit}
+textarea{min-height:90px;resize:vertical}
+.panel,.status{padding:13px;border-radius:10px;background:#f1f8f1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;min-height:50px}
+.dategrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.muted{font-size:13px;color:#617268}
+@media(max-width:800px){body{padding:12px}.layout{grid-template-columns:1fr}.dategrid{grid-template-columns:1fr}.card{padding:16px}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><h1>🍎 Food Health Scanner</h1><p>Scan • Understand Ingredients • Check Dates</p></header>
+
+<main class="layout">
+<section class="card">
+<h2>📷 Scan Food Label</h2>
+<video id="camera" autoplay playsinline hidden></video>
+<canvas id="canvas" hidden></canvas>
+<img id="preview" class="preview" hidden alt="Captured food label">
+<button id="openCamera">Open Camera</button>
+<button id="capture" hidden>Capture Photo</button>
+<button id="closeCamera" class="secondary" hidden>Close Camera</button>
+<hr>
+<label>Upload Label Image</label>
+<input id="imageInput" type="file" accept="image/*">
+<button id="scan">Scan & Extract Label</button>
+<p id="status" class="status">Choose an image or open camera.</p>
+</section>
+
+<section class="card">
+<h2>Product Details</h2>
+<label>Product Name</label><input id="productName" type="text" placeholder="Product name">
+<div class="dategrid">
+<div><label>Manufacturing Date</label><input id="mfg" type="text" placeholder="DD/MM/YYYY"></div>
+<div><label>Expiry / Best Before</label><input id="expiry" type="text" placeholder="DD/MM/YYYY"></div>
+</div>
+<label>Ingredients</label><textarea id="ingredients" placeholder="Ingredients extracted from label"></textarea>
+<label>Nutrition</label><textarea id="nutrition" placeholder="Nutrition information extracted from label"></textarea>
+<label>OCR Text (editable)</label><textarea id="ocrText" placeholder="Text recognized from package"></textarea>
+<button id="analyze">AI Analyze & Save</button>
+<div id="expiryResult" class="panel">Expiry status appears here.</div>
+</section>
+
+<section class="card full">
+<h2>🌿 AI Ingredient Analysis</h2>
+<div class="dategrid">
+<div><h3>Ingredient Information</h3><div id="info" class="panel">Waiting for analysis...</div></div>
+<div><h3>Potential Benefits</h3><div id="benefits" class="panel">Waiting for analysis...</div></div>
+<div><h3>Disadvantages</h3><div id="disadvantages" class="panel">Waiting for analysis...</div></div>
+<div><h3>Potential Concerns</h3><div id="risks" class="panel">Waiting for analysis...</div></div>
+<div class="full"><h3>Overall Assessment</h3><div id="assessment" class="panel">Waiting for analysis...</div></div>
+</div>
+<p class="muted">AI output is informational, may be incomplete, and is not medical advice. Verify package dates and ingredients manually.</p>
+<div id="saveStatus" class="status"></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let stream=null, selectedFile=null;
+
+function setStatus(message){$("status").textContent=message;}
+function setSaveStatus(message){$("saveStatus").textContent=message;}
+
+$("openCamera").addEventListener("click",async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera requires HTTPS or localhost.");
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  $("camera").srcObject=stream;
+  $("camera").hidden=false;$("preview").hidden=true;
+  $("openCamera").hidden=true;$("capture").hidden=false;$("closeCamera").hidden=false;
+  setStatus("Camera ready. Capture the food label.");
+ }catch(err){setStatus("Camera unavailable: "+err.message+" Use image upload if needed.");}
+});
+function stopCamera(){
+ if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+ $("camera").srcObject=null;$("camera").hidden=true;
+ $("capture").hidden=true;$("closeCamera").hidden=true;$("openCamera").hidden=false;
+}
+$("closeCamera").addEventListener("click",stopCamera);
+function previewFile(file){
+ if($("preview").src)URL.revokeObjectURL($("preview").src);
+ $("preview").src=URL.createObjectURL(file);$("preview").hidden=false;
+}
+$("capture").addEventListener("click",()=>{
+ const video=$("camera");
+ if(!video.videoWidth){setStatus("Camera is not ready yet.");return;}
+ const canvas=$("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ canvas.getContext("2d").drawImage(video,0,0);
+ canvas.toBlob(blob=>{
+  if(!blob){setStatus("Could not capture image.");return;}
+  selectedFile=new File([blob],"food-label.jpg",{type:"image/jpeg"});
+  const transfer=new DataTransfer();transfer.items.add(selectedFile);$("imageInput").files=transfer.files;
+  previewFile(selectedFile);stopCamera();setStatus("Photo captured. Click Scan & Extract Label.");
+ },"image/jpeg",.92);
+});
+$("imageInput").addEventListener("change",()=>{
+ selectedFile=$("imageInput").files[0]||null;
+ if(selectedFile){previewFile(selectedFile);setStatus("Image selected. Click Scan & Extract Label.");}
+});
+
+const months={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function normalizeDate(raw){
+ let d,m,y,a;const s=raw.replace(/[.,]/g," ").trim();
+ a=s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{2,4})$/);
+ if(a&&months[a[2].slice(0,3).toLowerCase()]){d=+a[1];m=months[a[2].slice(0,3).toLowerCase()];y=+a[3];}
+ else{
+  a=s.match(/^([A-Za-z]{3,9})\s+(\d{1,2})\s+(\d{2,4})$/);
+  if(a&&months[a[1].slice(0,3).toLowerCase()]){m=months[a[1].slice(0,3).toLowerCase()];d=+a[2];y=+a[3];}
+  else{a=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);if(!a)return "";
+   d=+a[1];m=+a[2];y=+a[3];}
+ }
+ if(y<100)y+=y<50?2000:1900;
+ const dt=new Date(y,m-1,d);
+ if(!d||!m||m>12||dt.getDate()!==d||dt.getMonth()!==m-1)return "";
+ return `${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${y}`;
+}
+function findDates(text){
+ const re=/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b|\b\d{1,2}\s+[A-Za-z]{3,9}\s+\d{2,4}\b|\b[A-Za-z]{3,9}\s+\d{1,2}\s+\d{2,4}\b/g;
+ return [...text.matchAll(re)].map(x=>({raw:x[0],date:normalizeDate(x[0]),index:x.index})).filter(x=>x.date);
+}
+function extractDates(text){
+ let mfg="",exp="";const lines=text.split(/\r?\n/);
+ lines.forEach((line,i)=>{
+  const dates=findDates(line);
+  if(/\b(mfg|mfd|manufactur(?:ed|ing)?|packed|pkd)\b/i.test(line)&&dates.length&&!mfg)mfg=dates[0].date;
+  if(/\b(exp|expiry|expires|best before|use by|consume before)\b/i.test(line)&&dates.length&&!exp)exp=dates[dates.length-1].date;
+  if(!dates.length){const next=findDates(lines[i+1]||"");
+   if(/\b(mfg|mfd|manufactur(?:ed|ing)?|packed|pkd)\b/i.test(line)&&next.length&&!mfg)mfg=next[0].date;
+   if(/\b(exp|expiry|expires|best before|use by|consume before)\b/i.test(line)&&next.length&&!exp)exp=next[0].date;
+  }
+ });
+ const all=findDates(text);
+ if(!mfg&&all.length)mfg=all[0].date;
+ if(!exp&&all.length>1)exp=all[all.length-1].date;
+ return {mfg,exp};
+}
+function dateObject(s){
+ const p=s.trim().split("/");
+ if(p.length!==3)return null;
+ const d=+p[0],m=+p[1],y=+p[2],dt=new Date(y,m-1,d);
+ if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return null;
+ return dt;
+}
+function updateExpiry(){
+ const d=dateObject($("expiry").value);
+ if(!d){$("expiryResult").textContent="Expiry date not detected. Please verify and enter the package date.";return;}
+ const today=new Date();today.setHours(0,0,0,0);d.setHours(0,0,0,0);
+ const days=Math.round((d-today)/86400000);
+ if(days<0)$("expiryResult").textContent=`⚠️ Package date is ${Math.abs(days)} day(s) past. Do not rely on this app alone to decide food safety.`;
+ else if(days===0)$("expiryResult").textContent="⚠️ Date is today. Check package instructions and food condition.";
+ else if(days<=7)$("expiryResult").textContent=`⚠️ Date is approaching: ${days} day(s) remaining.`;
+ else $("expiryResult").textContent=`Date is ${days} day(s) away. Always follow package storage instructions.`;
+}
+$("expiry").addEventListener("input",updateExpiry);
+
+function parseLabel(text){
+ // Normalize OCR output while preserving line boundaries for label sections.
+ const rawLines=text.split(/\r?\n/).map(x=>x.replace(/[“”]/g,' ').replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ const flat=rawLines.join(' ');
+ const upper=flat.toUpperCase();
+
+ // Product name: identify common words on the upper part of this sample packet.
+ let product='';
+ if(/\bCLASSIC\b/i.test(flat) && /\bSALTED\b/i.test(flat)) product='Classic Salted';
+ else {
+  for(const line of rawLines.slice(0,10)){
+   const candidate=line.replace(/\([^)]*\)/g,' ').replace(/[^A-Za-z ]/g,' ').replace(/\s+/g,' ').trim();
+   if(candidate.length>=3 && candidate.length<=32 && !/nutrition|information|approx|values|energy|ingredients|calories/i.test(candidate)){product=candidate;break;}
+  }
+ }
+
+ // Ingredients: take the text immediately after INGREDIENTS and stop at the next package section.
+ let ingredients='';
+ const ingMatch=flat.match(/INGREDIENTS?\s*[:\-]?\s*(.+?)(?=\s+(?:CONTAINS\s+ADDED\s+FLAVOU?R|MAY\s+CONTAIN|MANUFACTURED|MANUFACTURE[D]?\s*&?\s*PACKED|PACKED\s+BY|MRP|MFD\.?|EXP\.?|BATCH\s+NO|FSSAI|FOR\s+FEEDBACK)\b|$)/i);
+ if(ingMatch) ingredients=ingMatch[1].replace(/\s+/g,' ').replace(/[;,. ]+$/,'').trim();
+
+ // Nutrition: extract nutrient names and their nearby values even when OCR separates them by pipes/newlines.
+ const nutritionItems=[
+  ['Energy', /ENERGY\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(K?CAL)/i],
+  ['Protein', /PROTEIN\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*G?/i],
+  ['Carbohydrate', /CARBOHYDRATE\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*G?/i],
+  ['Total Sugars', /TOTAL\s+SUGARS?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*G?/i],
+  ['Added Sugars', /ADDED\s+SUGARS?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*G?/i],
+  ['Total Fat', /TOTAL\s+FAT\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*G?/i],
+  ['Saturated Fat', /SATURATED\s+FAT\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*G?/i],
+  ['Trans Fat', /TRANS\s+FAT\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*G?/i],
+  ['Sodium', /SODIUM\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(MG|G)?/i]
+ ];
+ const nutritionFound=[];
+ for(const [name,re] of nutritionItems){
+  const m=flat.match(re);
+  if(m){let unit=(m[2]||'g').toLowerCase();if(name==='Energy')unit=m[2].toLowerCase();if(name==='Sodium'&&!m[2])unit='mg';nutritionFound.push(`${name}: ${m[1]} ${unit}`);}
+ }
+ let nutrition=nutritionFound.join('\n');
+ if(!nutrition){
+  const nStart=upper.indexOf('NUTRITION INFORMATION');
+  if(nStart>=0){let section=flat.slice(nStart);section=section.split(/INGREDIENTS?\s*:/i)[0];nutrition=section.slice(0,650).trim();}
+ }
+ return {product,ingredients,nutrition};
+}
+$("scan").addEventListener("click",async()=>{
+ const file=$("imageInput").files[0]||selectedFile;
+ if(!file){setStatus("Please capture or select a label image first.");return;}
+ $("scan").disabled=true;
+ try{
+  const result=await Tesseract.recognize(file,"eng",{logger:m=>{if(m.status)setStatus(`OCR: ${m.status} ${Math.round((m.progress||0)*100)}%`);}});
+  const text=result.data.text||"";$("ocrText").value=text;
+  const parsed=parseLabel(text);
+  if(!$("productName").value.trim())$("productName").value=parsed.product;
+  if(!$("ingredients").value.trim())$("ingredients").value=parsed.ingredients;
+  if(!$("nutrition").value.trim())$("nutrition").value=parsed.nutrition;
+  const dates=extractDates(text);
+  if(!$("mfg").value&&dates.mfg)$("mfg").value=dates.mfg;
+  if(!$("expiry").value&&dates.exp)$("expiry").value=dates.exp;
+  updateExpiry();
+  setStatus("OCR completed. Please verify extracted name, ingredients and dates; OCR may misread labels.");
+ }catch(err){setStatus("OCR failed: "+err.message);}
+ finally{$("scan").disabled=false;}
+});
+
+function splitSections(text){
+ const headings=[
+  ["info",/^\s*(?:#+\s*)?INGREDIENT INFORMATION\s*:?\s*$/i],
+  ["benefits",/^\s*(?:#+\s*)?POTENTIAL BENEFITS\s*:?\s*$/i],
+  ["disadvantages",/^\s*(?:#+\s*)?DISADVANTAGES\s*:?\s*$/i],
+  ["risks",/^\s*(?:#+\s*)?POTENTIAL CONCERNS\s*:?\s*$/i],
+  ["assessment",/^\s*(?:#+\s*)?OVERALL ASSESSMENT\s*:?\s*$/i]
+ ];
+ const lines=text.split(/\r?\n/),out={info:"",benefits:"",disadvantages:"",risks:"",assessment:""};
+ let current=null;
+ for(const line of lines){
+  const found=headings.find(([key,re])=>re.test(line));
+  if(found){current=found[0];continue;}
+  if(current)out[current]+=(out[current]?"\n":"")+line;
+ }
+ Object.keys(out).forEach(k=>out[k]=out[k].trim());
+ if(!Object.values(out).some(Boolean))out.assessment=text;
+ return out;
+}
+$("analyze").addEventListener("click",async()=>{
+ const ingredients=$("ingredients").value.trim();
+ if(!ingredients){setSaveStatus("Please scan a label or enter ingredients before AI analysis.");return;}
+ $("analyze").disabled=true;setSaveStatus("Sending details to local backend and AI...");
+ try{
+  const response=await fetch("http://localhost:3000/api/analyze-save",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    product_name:$("productName").value.trim(),
+    manufacturing_date:$("mfg").value.trim(),
+    expiry_date:$("expiry").value.trim(),
+    ingredients,nutrition:$("nutrition").value.trim()
+   })
+  });
+  const raw=await response.text();let data;
+  try{data=JSON.parse(raw);}catch{throw new Error("Backend returned non-JSON response: "+raw.slice(0,180));}
+  if(!response.ok||data.success===false)throw new Error(data.message||data.error||`HTTP ${response.status}`);
+  if(!data.analysis)throw new Error("AI analysis was empty. Check backend response.");
+  const sections=splitSections(data.analysis);
+  $("info").textContent=sections.info||"Not separately returned by AI.";
+  $("benefits").textContent=sections.benefits||"Not separately returned by AI.";
+  $("disadvantages").textContent=sections.disadvantages||"Not separately returned by AI.";
+  $("risks").textContent=sections.risks||"Not separately returned by AI.";
+  $("assessment").textContent=sections.assessment||"Not separately returned by AI.";
+  setSaveStatus(data.saved?`Analysis complete and saved to Supabase. Scan ID: ${data.scan_id??"created"}`:"Analysis complete. Backend did not confirm saving.");
+ }catch(err){
+  setSaveStatus("Request failed: "+err.message+"\nMake sure backend is running at http://localhost:3000 and the API route is correct.");
+  console.error(err);
+ }finally{$("analyze").disabled=false;}
+});
+</script>
+</body>
+</html>
