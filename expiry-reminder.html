@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Expiry Reminder</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f8f3;
+  color:#20352a;
+}
+header{
+  background:#167a3b;
+  color:white;
+  text-align:center;
+  padding:22px;
+}
+.container{
+  max-width:1000px;
+  margin:25px auto;
+  padding:15px;
+}
+.summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+}
+.box{
+  background:white;
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 3px 12px #0001;
+}
+.box h2{font-size:30px}
+.card{
+  background:white;
+  padding:20px;
+  margin:15px 0;
+  border-radius:12px;
+  box-shadow:0 3px 12px #0001;
+}
+.expired{border-left:6px solid #d62828}
+.soon{border-left:6px solid #f0a500}
+.ok{border-left:6px solid #198754}
+button{
+  background:#167a3b;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:8px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⏰ Food Expiry Reminder</h1>
+<p>Monitor expiry dates of scanned products</p>
+</header>
+
+<div class="container">
+
+<button onclick="loadFoods()">Refresh</button>
+
+<div class="summary">
+  <div class="box">
+    <h3>Expired</h3>
+    <h2 id="expiredCount">0</h2>
+  </div>
+
+  <div class="box">
+    <h3>Expiring within 7 days</h3>
+    <h2 id="soonCount">0</h2>
+  </div>
+
+  <div class="box">
+    <h3>More than 7 days</h3>
+    <h2 id="okCount">0</h2>
+  </div>
+</div>
+
+<h2>Food Records</h2>
+<div id="records">Loading...</div>
+
+</div>
+
+<script>
+function parseDate(value){
+  if(!value) return null;
+
+  const match = String(value).match(
+    /(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/
+  );
+
+  if(!match) return null;
+
+  let day = Number(match[1]);
+  let month = Number(match[2])-1;
+  let year = Number(match[3]);
+
+  if(year < 100) year += 2000;
+
+  const date = new Date(year,month,day);
+
+  if(date.getFullYear()!==year ||
+     date.getMonth()!==month ||
+     date.getDate()!==day){
+    return null;
+  }
+
+  return date;
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadFoods(){
+  const records=document.getElementById("records");
+  records.textContent="Loading food records...";
+
+  try{
+    const response=await fetch(
+      "http://localhost:3000/api/saved-scans"
+    );
+
+    const result=await response.json();
+
+    if(!response.ok || !result.success){
+      throw new Error(result.error || "Fetch failed");
+    }
+
+    const foods=result.scans || [];
+    const today=new Date();
+    today.setHours(0,0,0,0);
+
+    let expired=0,soon=0,ok=0;
+
+    const classified=foods.map(food=>{
+      const date=parseDate(food.expiry_date);
+      let days=null;
+      let status="Date unavailable";
+      let cls="";
+
+      if(date){
+        days=Math.ceil((date-today)/86400000);
+
+        if(days<0){
+          status="Expired";
+          cls="expired";
+          expired++;
+        }else if(days<=7){
+          status="Expiry within 7 days";
+          cls="soon";
+          soon++;
+        }else{
+          status="More than 7 days remaining";
+          cls="ok";
+          ok++;
+        }
+      }
+
+      return {...food,days,status,cls};
+    });
+
+    document.getElementById("expiredCount").textContent=expired;
+    document.getElementById("soonCount").textContent=soon;
+    document.getElementById("okCount").textContent=ok;
+
+    if(!foods.length){
+      records.textContent="No saved scans available.";
+      return;
+    }
+
+    records.innerHTML=classified.map(food=>`
+      <div class="card ${food.cls}">
+        <h3>${escapeHTML(food.product_name||"Unknown Product")}</h3>
+        <p><b>Expiry date:</b>
+        ${escapeHTML(food.expiry_date||"Not detected")}</p>
+        <p><b>Status:</b> ${escapeHTML(food.status)}</p>
+        ${food.days!==null && food.days>=0
+          ? `<p>${food.days} day(s) remaining</p>`:""}
+      </div>
+    `).join("");
+
+  }catch(error){
+    records.textContent="Error loading records: "+error.message;
+  }
+}
+
+loadFoods();
+</script>
+<button onclick="enableNotifications()">
+  🔔 Enable Expiry Notifications
+</button>
+
+<script>
+async function enableNotifications(){
+
+  if(!("Notification" in window)){
+    alert("This browser does not support notifications.");
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if(permission !== "granted"){
+    alert("Notification permission was not granted.");
+    return;
+  }
+
+  alert("Expiry notifications enabled!");
+
+  checkExpiryNotifications();
+}
+
+async function checkExpiryNotifications(){
+
+  try{
+    const response = await fetch(
+      "http://localhost:3000/api/saved-scans"
+    );
+
+    const result = await response.json();
+
+    if(!result.success) return;
+
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    (result.scans || []).forEach(food => {
+
+      if(!food.expiry_date) return;
+
+      const match = String(food.expiry_date).match(
+        /(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/
+      );
+
+      if(!match) return;
+
+      let day = Number(match[1]);
+      let month = Number(match[2])-1;
+      let year = Number(match[3]);
+
+      if(year < 100) year += 2000;
+
+      const expiry = new Date(year,month,day);
+
+      if(
+        expiry.getFullYear()!==year ||
+        expiry.getMonth()!==month ||
+        expiry.getDate()!==day
+      ) return;
+
+      const days = Math.ceil(
+        (expiry-today)/86400000
+      );
+
+      if(days >= 0 && days <= 3){
+
+        new Notification("Food Expiry Reminder",{
+          body:
+            (food.product_name || "Food item") +
+            " has a printed expiry date within " +
+            days + " day(s). Check the package."
+        });
+
+      }
+
+    });
+
+  }catch(error){
+    console.error("Notification error:",error);
+  }
+}
+</script>
+</body>
+</html>
